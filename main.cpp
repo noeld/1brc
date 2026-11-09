@@ -3,6 +3,7 @@
 #include <clocale>
 #include <exception>
 #include <future>
+#include <locale>
 #include <stdexcept>
 
 #include <algorithm>
@@ -78,7 +79,7 @@ auto scan_input(mmapped_file const & input, size_t start, size_t end, size_t par
     size_t skipped = 0;
     while (file_pos < end) {
         if (start > 0 && file_pos == start)
-            file_pos--;;
+            file_pos--;
         auto chunk = input.get_chunk_for_offset(file_pos);
         auto sv = chunk.string_view().substr(chunk.initial_offset_);
         size_t i = 0;
@@ -244,12 +245,15 @@ int main(int argc, char *argv[]) {
         // print all collected statistics
         fmt::println(" **** Statistics ***");
         size_t cnt = 0;
-        for (auto const &e: sorted_map) {
-            fmt::println("{:<30} {:5.1f}|{:5.1f}|{:5.1f}|{:6d}", e.first,
-                e.second.min_, e.second.avg(), e.second.max_, e.second.cnt_);
-            cnt += e.second.cnt_;
+        {
+            std::locale::global(std::locale("de_DE.UTF-8"));
+            for (auto const &e: sorted_map) {
+                fmt::println("{:<30} {:5.1f}|{:5.1f}|{:5.1f}|{:6L}", e.first,
+                    e.second.min_, e.second.avg(), e.second.max_, e.second.cnt_);
+                cnt += e.second.cnt_;
+            }
+            fmt::println(stderr, "\nCounted {:L} total measures.", cnt);
         }
-        fmt::println(stderr, "\nCounted {} total measures.", cnt);
     }
     return ret;
 }

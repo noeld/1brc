@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
 project(1brc)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(fmt CONFIG REQUIRED)
 find_package(argparse CONFIG REQUIRED)
@@ -15,6 +16,14 @@ if (BUILD_FOR_PROFILER)
         add_compile_options(-pg)
         add_link_options(-pg)
 endif()
+
+include(CheckIPOSupported)
+check_ipo_supported(RESULT is_ipo_supported OUTPUT ipo_output LANGUAGES CXX)
+if (is_ipo_supported)
+        add_compile_options(-flto)
+        add_link_options(-flto)
+        message(NOTICE "IPO/LTO is supported")
+endif ()
 
 add_executable(1brc main.cpp
         mmapped_file.h
@@ -36,7 +45,7 @@ include(FetchContent)
 FetchContent_Declare(
         doctest
         GIT_REPOSITORY https://github.com/onqtam/doctest.git
-        GIT_TAG v2.4.11
+        GIT_TAG v2.5.3
 )
 FetchContent_MakeAvailable(doctest)
 

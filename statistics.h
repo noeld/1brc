@@ -13,6 +13,11 @@ struct statistics {
 
     statistics(statistics const &) = default;
 
+    statistics(const statistics& a, const statistics& b)
+    : statistics(a) {
+        combine(b);
+    }
+
     void add_value(float const &value) noexcept {
         min_ = std::min(value, min_);
         max_ = std::max(value, max_);
@@ -20,11 +25,22 @@ struct statistics {
         ++cnt_;
     }
 
-    void combine(statistics const & other) {
+    constexpr void combine(statistics const & other) {
         cnt_ += other.cnt_;
         min_ = std::min(min_, other.min_);
         max_ = std::max(max_, other.max_);
         sum_ += other.sum_;
+    }
+
+    statistics operator&(const statistics& other) {
+        statistics retval{*this};
+        retval.combine(other);
+        return retval;
+    }
+
+    statistics& operator&=(const statistics& other) {
+        combine(other);
+        return *this;
     }
 
     float min_;
